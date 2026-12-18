@@ -8,4 +8,4 @@ ALLOWED_ORIGIN = "https://sitomagus.github.io"
 [[d1_databases]]
 binding = "DB"
 database_name = "orbix-db"
-database_id = "COLE_O_ID_DO_D1_AQUI"
+database_id = "84402171-9279-4bfd-ada4-4ead15665d29"

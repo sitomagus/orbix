@@ -2,7 +2,7 @@
 // Cliente Orbix -> Cloudflare Workers + D1 (sem cartão, grátis pra sempre)
 // Depois de rodar `wrangler deploy` na pasta backend/, cole sua URL abaixo:
 // =========================================================================
-export const ORBIX_API_URL = "https://orbix-api.SEU-SUBDOMINIO.workers.dev";
+export const ORBIX_API_URL = "https://orbix-api.jamillebrito2004.workers.dev";
 
 const TOKEN_KEY = "orbix_auth_token";
 const USER_KEY = "orbix_auth_user";

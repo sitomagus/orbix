@@ -1149,23 +1149,13 @@
         </div>
     </div>
 
-    <!-- Scripts do Firebase e Lógica -->
+    <!-- Scripts da API Orbix (Cloudflare Workers + D1) e Lógica -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail, sendPasswordResetEmail, deleteUser } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, addDoc, updateDoc, deleteDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { initializeApp } from "./orbix-client.js";
+        import { getAuth, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail, sendPasswordResetEmail, deleteUser } from "./orbix-client.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, addDoc, updateDoc, deleteDoc, query, where, getDocs } from "./orbix-client.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCxbe1B4hgVBLstArxd3rYlunA4yvE1Guc",
-            authDomain: "orbix-netz.firebaseapp.com",
-            projectId: "orbix-netz",
-            storageBucket: "orbix-netz.firebasestorage.app",
-            messagingSenderId: "204340422679",
-            appId: "1:204340422679:web:3bbea47607f04ef68a5452",
-            measurementId: "G-HK8SWQ7S7Y"
-        };
-
-        const app = initializeApp(firebaseConfig);
+const app = initializeApp();
         const auth = getAuth(app);
         const db = getFirestore(app);
 

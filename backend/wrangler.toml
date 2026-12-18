@@ -1,0 +1,11 @@
+name = "orbix-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://sitomagus.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "orbix-db"
+database_id = "COLE_O_ID_DO_D1_AQUI"

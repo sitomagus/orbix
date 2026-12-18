@@ -598,21 +598,11 @@
     </footer>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { initializeApp } from "./orbix-client.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification } from "./orbix-client.js";
+        import { getFirestore, doc, setDoc, getDocs, collection, query, where } from "./orbix-client.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCxbe1B4hgVBLstArxd3rYlunA4yvE1Guc",
-            authDomain: "orbix-netz.firebaseapp.com",
-            projectId: "orbix-netz",
-            storageBucket: "orbix-netz.firebasestorage.app",
-            messagingSenderId: "204340422679",
-            appId: "1:204340422679:web:3bbea47607f04ef68a5452",
-            measurementId: "G-HK8SWQ7S7Y"
-        };
-
-        const app = initializeApp(firebaseConfig);
+const app = initializeApp();
         const auth = getAuth(app);
         const db = getFirestore(app);
 

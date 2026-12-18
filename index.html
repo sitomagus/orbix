@@ -8,6 +8,12 @@
     <link rel="stylesheet" href="https://unpkg.com/7.css">
     <style>
         html, body { touch-action: manipulation; }
+
+        /* Bloqueia zoom automático de inputs no iOS Safari e duplo toque no mobile */
+        html, body { touch-action: manipulation; }
+        @media (max-width: 760px) {
+            input, textarea, select { font-size: 16px !important; }
+        }
         :root {
             --vista-blue: #0078d7;
             --vista-green: #33b047;
@@ -967,6 +973,31 @@ const app = initializeApp();
         }
 
         window.onload = window.generateBubbles;
+    </script>
+
+    <script>
+        // Bloqueio global de zoom no mobile (pinça e duplo toque no site inteiro)
+        (function () {
+            document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+            document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
+            document.addEventListener('gestureend', function (e) { e.preventDefault(); }, { passive: false });
+            document.addEventListener('touchmove', function (e) {
+                if (e.touches && e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function (e) {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    const tag = (e.target && e.target.tagName) || '';
+                    if (!['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(tag)) {
+                        e.preventDefault();
+                    }
+                }
+                lastTouchEnd = now;
+            }, { passive: false });
+        })();
     </script>
 </body>
 </html>

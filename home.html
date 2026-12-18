@@ -9,6 +9,12 @@
 
     <style>
         html, body { touch-action: manipulation; }
+
+        /* Bloqueia zoom automático de inputs no iOS Safari e duplo toque no mobile */
+        html, body { touch-action: manipulation; }
+        @media (max-width: 760px) {
+            input, textarea, select { font-size: 16px !important; }
+        }
         :root {
             --vista-blue: #0078d7;
             --vista-green: #33b047;
@@ -310,8 +316,8 @@
             -webkit-user-select: none;
             user-select: none;
             -webkit-touch-callout: none;
-            width: 220px;
-            height: 220px;
+            width: min(74vw, 300px);
+            height: min(74vw, 300px);
             margin: 0 auto;
             position: relative;
             overflow: hidden;
@@ -1016,21 +1022,23 @@
     </div>
 
     <div id="modal-crop-avatar" style="touch-action: none; overscroll-behavior: contain; z-index: 10010;" class="hidden fixed inset-0 flex items-center justify-center aero-modal-backdrop">
-        <div class="modal-glass-wrapper" style="width: 320px;">
+        <div class="modal-glass-wrapper" style="width: min(92vw, 380px);">
             <div class="modal-glass-header">
                 <span>Ajustar Imagem</span>
                 <button onclick="cancelCrop()" class="btn-close-gel" title="Fechar"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
             </div>
             <div class="modal-glass-body items-center p-4">
-                <p class="text-[11px] text-[#0b3f80] mb-3 font-semibold text-center drop-shadow-sm leading-tight">Mova a imagem para ajustar. Dê zoom se precisar.</p>
+                <p class="text-[11px] text-[#0b3f80] mb-3 font-semibold text-center drop-shadow-sm leading-tight">Arraste a foto para ajustar. Use pinça, os botões ou a barra para dar zoom.</p>
                 <div id="crop-box" class="crop-container-glass">
                     <img id="crop-image-source" class="crop-image-target" src="" draggable="false">
                     <div class="crop-grid"></div>
                 </div>
-                <div class="w-full flex items-center gap-3 mt-4 px-2">
-                    <span class="text-lg font-bold text-[#0b3f80] drop-shadow-sm">-</span>
-                    <input type="range" id="crop-zoom-slider" class="aero-slider flex-1" min="1" max="3" step="0.05" value="1" oninput="handleCropZoom(this.value)">
-                    <span class="text-lg font-bold text-[#0b3f80] drop-shadow-sm">+</span>
+                <div class="w-full flex items-center gap-2 mt-4 px-1">
+                    <button type="button" onclick="stepCropZoom(-0.15)" class="btn-gel-gray" style="width:36px;height:36px;padding:0;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;" aria-label="Diminuir zoom">−</button>
+                    <div class="flex-1 flex items-center" style="min-height:36px;touch-action:none;">
+                        <input type="range" id="crop-zoom-slider" class="aero-slider flex-1" min="1" max="3" step="0.02" value="1" oninput="handleCropZoom(this.value)">
+                    </div>
+                    <button type="button" onclick="stepCropZoom(0.15)" class="btn-gel-gray" style="width:36px;height:36px;padding:0;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;" aria-label="Aumentar zoom">+</button>
                 </div>
             </div>
             <div class="modal-glass-footer"><button onclick="cancelCrop()" class="btn-gel-gray">Voltar</button><button onclick="applyCrop()" class="btn-gel-green">Confirmar</button></div>
@@ -1889,25 +1897,34 @@ const app = initializeApp();
                     cropImg.src = e.target.result;
                     cropImg.onload = () => {
                         cropX = 0; cropY = 0; cropZoom = 1; document.getElementById('crop-zoom-slider').value = 1;
+                        document.getElementById('modal-edit-profile').classList.add('hidden');
+                        document.getElementById('modal-crop-avatar').classList.remove('hidden');
+                        const boxSize = cropBox.clientWidth || 260;
                         const imgRatio = cropImg.naturalWidth / cropImg.naturalHeight;
-                        if (imgRatio > 1) { cropImg.style.height = '100%'; cropImg.style.width = 'auto'; baseImgH = 220; baseImgW = 220 * imgRatio; } 
-                        else { cropImg.style.width = '100%'; cropImg.style.height = 'auto'; baseImgW = 220; baseImgH = 220 / imgRatio; }
+                        if (imgRatio > 1) { cropImg.style.height = '100%'; cropImg.style.width = 'auto'; baseImgH = boxSize; baseImgW = boxSize * imgRatio; }
+                        else { cropImg.style.width = '100%'; cropImg.style.height = 'auto'; baseImgW = boxSize; baseImgH = boxSize / imgRatio; }
                         updateCropTransform();
-                        document.getElementById('modal-edit-profile').classList.add('hidden'); document.getElementById('modal-crop-avatar').classList.remove('hidden');
                     }
                 }; reader.readAsDataURL(file);
+                event.target.value = '';
             }
         }
-        
+
         function updateCropTransform() {
+            const boxSize = cropBox.clientWidth || 260;
             const currentW = baseImgW * cropZoom, currentH = baseImgH * cropZoom;
-            const maxX = Math.max(0, (currentW - 220) / 2), maxY = Math.max(0, (currentH - 220) / 2);
+            const maxX = Math.max(0, (currentW - boxSize) / 2), maxY = Math.max(0, (currentH - boxSize) / 2);
             if (cropX > maxX) cropX = maxX; if (cropX < -maxX) cropX = -maxX;
             if (cropY > maxY) cropY = maxY; if (cropY < -maxY) cropY = -maxY;
             cropImg.style.transform = `translate(calc(-50% + ${cropX}px), calc(-50% + ${cropY}px)) scale(${cropZoom})`;
         }
-        
-        function handleCropZoom(value) { cropZoom = parseFloat(value); updateCropTransform(); }
+
+        function handleCropZoom(value) { cropZoom = Math.min(3, Math.max(1, parseFloat(value) || 1)); updateCropTransform(); }
+        function stepCropZoom(delta) {
+            cropZoom = Math.min(3, Math.max(1, +(cropZoom + delta).toFixed(2)));
+            document.getElementById('crop-zoom-slider').value = cropZoom;
+            updateCropTransform();
+        }
 
         // Mouse (desktop)
         cropBox.addEventListener('mousedown', (e) => { isCropping = true; startMouseX = e.clientX - cropX; startMouseY = e.clientY - cropY; cropBox.style.cursor = 'grabbing'; });
@@ -2033,6 +2050,31 @@ const app = initializeApp();
                 if (!event.matches) setSideMenu(false);
             });
         }());
+    </script>
+
+    <script>
+        // Bloqueio global de zoom no mobile (pinça e duplo toque no site inteiro)
+        (function () {
+            document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+            document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
+            document.addEventListener('gestureend', function (e) { e.preventDefault(); }, { passive: false });
+            document.addEventListener('touchmove', function (e) {
+                if (e.touches && e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function (e) {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    const tag = (e.target && e.target.tagName) || '';
+                    if (!['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(tag)) {
+                        e.preventDefault();
+                    }
+                }
+                lastTouchEnd = now;
+            }, { passive: false });
+        })();
     </script>
 </body>
 </html>

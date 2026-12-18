@@ -8,6 +8,7 @@
     <link rel="icon" type="image/png" href="meu-icone.png">
 
     <style>
+        html, body { touch-action: manipulation; }
         :root {
             --vista-blue: #0078d7;
             --vista-green: #33b047;
@@ -304,6 +305,11 @@
            ESTILOS DA CAIXA DE CROP
            =================================================== */
         .crop-container-glass {
+            touch-action: none;
+            overscroll-behavior: contain;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
             width: 220px;
             height: 220px;
             margin: 0 auto;
@@ -1009,7 +1015,7 @@
         </div>
     </div>
 
-    <div id="modal-crop-avatar" class="hidden fixed inset-0 flex items-center justify-center aero-modal-backdrop" style="z-index: 10010;">
+    <div id="modal-crop-avatar" style="touch-action: none; overscroll-behavior: contain; z-index: 10010;" class="hidden fixed inset-0 flex items-center justify-center aero-modal-backdrop">
         <div class="modal-glass-wrapper" style="width: 320px;">
             <div class="modal-glass-header">
                 <span>Ajustar Imagem</span>
@@ -1903,9 +1909,60 @@ const app = initializeApp();
         
         function handleCropZoom(value) { cropZoom = parseFloat(value); updateCropTransform(); }
 
+        // Mouse (desktop)
         cropBox.addEventListener('mousedown', (e) => { isCropping = true; startMouseX = e.clientX - cropX; startMouseY = e.clientY - cropY; cropBox.style.cursor = 'grabbing'; });
         window.addEventListener('mousemove', (e) => { if (!isCropping) return; e.preventDefault(); cropX = e.clientX - startMouseX; cropY = e.clientY - startMouseY; updateCropTransform(); });
         window.addEventListener('mouseup', () => { isCropping = false; cropBox.style.cursor = 'move'; });
+
+        // Toque (mobile): 1 dedo arrasta, 2 dedos dão zoom APENAS na foto (bloqueia zoom do site)
+        let pinchStartDist = 0, pinchStartZoom = 1;
+        const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+        cropBox.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (e.touches.length === 1) {
+                isCropping = true;
+                pinchStartDist = 0;
+                startMouseX = e.touches[0].clientX - cropX;
+                startMouseY = e.touches[0].clientY - cropY;
+            } else if (e.touches.length === 2) {
+                isCropping = false;
+                pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+                pinchStartZoom = cropZoom;
+            }
+        }, { passive: false });
+
+        cropBox.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (e.touches.length === 1 && isCropping) {
+                cropX = e.touches[0].clientX - startMouseX;
+                cropY = e.touches[0].clientY - startMouseY;
+                updateCropTransform();
+            } else if (e.touches.length === 2 && pinchStartDist > 0) {
+                const dist = getTouchDist(e.touches[0], e.touches[1]);
+                cropZoom = Math.min(3, Math.max(1, pinchStartZoom * (dist / pinchStartDist)));
+                document.getElementById('crop-zoom-slider').value = cropZoom;
+                updateCropTransform();
+            }
+        }, { passive: false });
+
+        cropBox.addEventListener('touchend', (e) => {
+            if (e.touches.length === 0) {
+                isCropping = false;
+                pinchStartDist = 0;
+            } else if (e.touches.length === 1) {
+                isCropping = true;
+                pinchStartDist = 0;
+                startMouseX = e.touches[0].clientX - cropX;
+                startMouseY = e.touches[0].clientY - cropY;
+            }
+        });
+
+        // Bloqueia gesto de pinça nativo do iOS Safari dentro do modal de recorte
+        const cropModal = document.getElementById('modal-crop-avatar');
+        ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+            cropModal.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+        });
 
         cropBox.addEventListener('wheel', (e) => {
             e.preventDefault();
